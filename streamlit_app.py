@@ -1,7 +1,7 @@
 
 import streamlit as st
 import pandas as pd
-import pickle
+from sklearn.ensemble import RandomForestRegressor
 
 st.set_page_config(
     page_title="EstateIQ | AI Predictor",
@@ -9,8 +9,22 @@ st.set_page_config(
     layout="wide"
 )
 
-with open("House_price_model.pkl", "rb") as f:
-    model = pickle.load(f)
+@st.cache_resource
+def train_model():
+    df = pd.read_csv("House_data.csv")
+
+    X = df[["Area", "Bedrooms", "Bathrooms"]]
+    y = df["Price"]
+
+    model = RandomForestRegressor(
+        n_estimators=200,
+        random_state=42
+    )
+
+    model.fit(X, y)
+    return model
+
+model = train_model()
 
 st.title("🏡 EstateIQ")
 st.subheader("AI Powered House Price Prediction")
@@ -28,13 +42,12 @@ with col1:
     bathrooms = st.selectbox("Bathrooms", [1, 2, 3, 4, 5])
 
     if st.button("Predict House Price", type="primary"):
-        prediction = model.predict(
-            pd.DataFrame(
-                [[area, bedrooms, bathrooms]],
-                columns=["Area", "Bedrooms", "Bathrooms"]
-            )
-        )[0]
+        input_data = pd.DataFrame(
+            [[area, bedrooms, bathrooms]],
+            columns=["Area", "Bedrooms", "Bathrooms"]
+        )
 
+        prediction = model.predict(input_data)[0]
         st.session_state["prediction"] = prediction
 
 with col2:
@@ -42,7 +55,6 @@ with col2:
 
     if "prediction" in st.session_state:
         price = st.session_state["prediction"]
-
         st.metric("Estimated Property Price", f"₹ {price:,.0f}")
         st.success("Prediction Generated Successfully!")
     else:
@@ -50,3 +62,4 @@ with col2:
 
 st.divider()
 st.caption("EstateIQ | AI & Machine Learning Project")
+
