@@ -1,556 +1,294 @@
 
 import streamlit as st
 import pandas as pd
+import numpy as np
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error, r2_score
 
-# ==========================================
-# PAGE CONFIGURATION
-# ==========================================
-
+# Page Configuration
 st.set_page_config(
-    page_title="EstateIQ | AI Property Predictor",
+    page_title="EstateIQ",
     page_icon="🏡",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="wide"
 )
 
-# ==========================================
-# PROFESSIONAL CSS
-# ==========================================
-
+# Custom CSS
 st.markdown("""
 <style>
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
+.main {
+    background-color: #f3f6fb;
 }
-
-.stApp {
-    background: #F4F7FC;
-    color: #172033;
-}
-
-/* Main content */
-
-.block-container {
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-}
-
-/* Sidebar */
-
-[data-testid="stSidebar"] {
-    background: #101B32;
-}
-
-[data-testid="stSidebar"] * {
-    color: #FFFFFF !important;
-}
-
-/* Text visibility */
-
-.stApp p,
-.stApp label,
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp [data-testid="stMarkdownContainer"] {
-    color: #172033;
-}
-
-.stApp [data-testid="stMetricLabel"] {
-    color: #526176 !important;
-}
-
-.stApp [data-testid="stMetricValue"] {
-    color: #145DA0 !important;
-    font-weight: 800;
-}
-
-/* Hero */
-
 .hero {
-    background: linear-gradient(120deg, #101B32, #24558A);
-    padding: 42px;
-    border-radius: 20px;
-    margin-bottom: 28px;
+    background: linear-gradient(120deg, #101d38, #24558b);
+    color: white;
+    padding: 35px;
+    border-radius: 18px;
 }
-
 .hero h1 {
-    color: #FFFFFF !important;
+    color: white;
     font-size: 42px;
-    font-weight: 800;
-    margin-bottom: 10px;
 }
-
 .hero p {
-    color: #E1ECF9 !important;
+    color: #e4edf9;
     font-size: 17px;
 }
-
-/* Cards */
-
-.card {
-    background: #FFFFFF;
-    padding: 25px;
-    border-radius: 16px;
-    border: 1px solid #E1E8F0;
-    box-shadow: 0 4px 16px rgba(20, 40, 70, 0.05);
-    margin-bottom: 20px;
+div[data-testid="stMetric"] {
+    background: white;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid #dce5f0;
 }
-
-.result-card {
-    background: linear-gradient(135deg, #E7F2FF, #FFFFFF);
-    border: 1px solid #C9DDF5;
-    padding: 30px;
-    border-radius: 18px;
-    margin-top: 15px;
-}
-
-.result-price {
-    color: #145DA0 !important;
-    font-size: 36px;
-    font-weight: 800;
-}
-
-/* Metrics */
-
-[data-testid="stMetric"] {
-    background: #FFFFFF;
-    border: 1px solid #E1E8F0;
+.result {
+    background: #e8f3ff;
     padding: 20px;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(20, 40, 70, 0.04);
+    border-radius: 12px;
+    border-left: 6px solid #1769aa;
 }
-
-/* Inputs */
-
-.stNumberInput input {
-    background: #FFFFFF !important;
-    color: #172033 !important;
-    border-radius: 9px;
-}
-
-.stSelectbox div[data-baseweb="select"] {
-    background: #FFFFFF !important;
-    color: #172033 !important;
-}
-
-.stSelectbox div[data-baseweb="select"] * {
-    color: #172033 !important;
-}
-
-/* Buttons */
-
-.stButton button,
-.stFormSubmitButton button {
-    background: #1765AD !important;
-    color: #FFFFFF !important;
-    border: none;
-    border-radius: 10px;
-    font-weight: 700;
-    padding: 12px;
-    width: 100%;
-}
-
-.stButton button:hover,
-.stFormSubmitButton button:hover {
-    background: #104A80 !important;
-    color: #FFFFFF !important;
-}
-
-/* Footer */
-
-.footer {
-    background: #101B32;
-    color: #FFFFFF;
-    padding: 25px;
-    text-align: center;
-    border-radius: 14px;
-    margin-top: 35px;
-}
-
-.footer p {
-    color: #D5E3F3 !important;
-}
-
 </style>
 """, unsafe_allow_html=True)
 
 
-# ==========================================
-# LOAD DATASET
-# ==========================================
-
+# Create Sample Dataset
 @st.cache_data
-def load_data():
+def create_data():
+    rng = np.random.default_rng(42)
+    n = 600
 
-    df = pd.read_csv("House_data.csv")
+    area = rng.integers(500, 4501, n)
+    bedrooms = rng.integers(1, 7, n)
+    bathrooms = rng.integers(1, 6, n)
 
-    required = ["Area", "Bedrooms", "Bathrooms", "Price"]
+    noise = rng.normal(0, 450000, n)
 
-    for col in required:
-        if col not in df.columns:
-            raise ValueError(f"Missing column: {col}")
-
-    df = df[required].dropna()
-
-    return df
-
-
-# ==========================================
-# TRAIN MACHINE LEARNING MODEL
-# ==========================================
-
-@st.cache_resource
-def train_model():
-
-    df = load_data()
-
-    X = df[["Area", "Bedrooms", "Bathrooms"]]
-    y = df["Price"]
-
-    model = RandomForestRegressor(
-        n_estimators=200,
-        random_state=42
+    price = (
+        900000
+        + area * 2800
+        + bedrooms * 450000
+        + bathrooms * 300000
+        + noise
     )
 
-    model.fit(X, y)
+    price = np.maximum(price, 500000)
 
+    return pd.DataFrame({
+        "Area": area,
+        "Bedrooms": bedrooms,
+        "Bathrooms": bathrooms,
+        "Price": price.round(0)
+    })
+
+
+data = create_data()
+
+
+# Train Machine Learning Model
+X = data[["Area", "Bedrooms", "Bathrooms"]]
+y = data["Price"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.20,
+    random_state=42
+)
+
+@st.cache_resource
+def train_model(X_train, y_train):
+    model = RandomForestRegressor(
+        n_estimators=150,
+        random_state=42,
+        max_depth=12
+    )
+    model.fit(X_train, y_train)
     return model
 
 
-try:
-    df = load_data()
-    model = train_model()
+model = train_model(X_train, y_train)
 
-except Exception as e:
-    st.error(f"Application Error: {e}")
-    st.stop()
+predictions = model.predict(X_test)
 
-
-# ==========================================
-# SIDEBAR
-# ==========================================
-
-with st.sidebar:
-
-    st.markdown("# 🏡 EstateIQ")
-
-    st.markdown("### SMART PROPERTY VALUATION")
-
-    st.divider()
-
-    st.markdown("## Navigation")
-
-    st.markdown("🏠 Home")
-    st.markdown("📊 Dashboard")
-    st.markdown("💰 Price Prediction")
-    st.markdown("🤖 About AI")
-
-    st.divider()
-
-    st.markdown("### About EstateIQ")
-
-    st.write(
-        "EstateIQ is an AI-powered property valuation "
-        "platform that estimates house prices using "
-        "Machine Learning."
-    )
-
-    st.divider()
-
-    st.caption("Developed using Python & Streamlit")
+mae = mean_absolute_error(y_test, predictions)
+r2 = r2_score(y_test, predictions)
 
 
-# ==========================================
-# HERO SECTION
-# ==========================================
-
+# Header Section
 st.markdown("""
 <div class="hero">
-
     <h1>🏡 EstateIQ</h1>
-
     <p><b>Smart Property Valuation Powered by Artificial Intelligence</b></p>
-
-    <p>
-    Discover the estimated value of your dream property
-    using advanced Machine Learning technology.
-    </p>
-
+    <p>Discover the estimated value of your dream property with AI.</p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# ==========================================
-# DASHBOARD
-# ==========================================
-
-st.markdown("## 📊 Dashboard Overview")
+# Dashboard Overview
+st.header("📊 Dashboard Overview")
 
 col1, col2, col3 = st.columns(3)
 
-with col1:
-    st.metric(
-        "Total Properties",
-        f"{len(df):,}"
-    )
+col1.metric("Total Properties", len(data))
 
-with col2:
-    st.metric(
-        "Average Property Price",
-        f"₹ {df['Price'].mean():,.0f}"
-    )
+col2.metric(
+    "Average Property Price",
+    f"₹ {data['Price'].mean():,.0f}"
+)
 
-with col3:
-    st.metric(
-        "Average Property Area",
-        f"{df['Area'].mean():,.0f} sq ft"
-    )
-
+col3.metric(
+    "Average Property Area",
+    f"{data['Area'].mean():,.0f} sq ft"
+)
 
 st.divider()
 
 
-# ==========================================
-# PROPERTY PREDICTION
-# ==========================================
-
-st.markdown("## 🏠 AI Property Price Prediction")
+# Property Price Prediction
+st.header("🏠 AI Property Price Prediction")
 
 st.write(
     "Enter your property information below "
     "to get an estimated property valuation."
 )
 
-left, right = st.columns(2, gap="large")
+with st.form("prediction_form"):
 
+    col1, col2, col3 = st.columns(3)
 
-with left:
-
-    st.markdown("""
-    <div class="card">
-    <h3>🏡 Property Details</h3>
-    <p>Enter your property specifications.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    with st.form("prediction_form"):
-
+    with col1:
         area = st.number_input(
-            "📐 Property Area (sq ft)",
-            min_value=500,
-            max_value=10000,
-            value=1500,
-            step=100
+            "Property Area (sq ft)",
+            min_value=100,
+            max_value=20000,
+            value=1600,
+            step=50
         )
 
+    with col2:
         bedrooms = st.selectbox(
-            "🛏️ Number of Bedrooms",
+            "Number of Bedrooms",
             [1, 2, 3, 4, 5, 6],
             index=2
         )
 
+    with col3:
         bathrooms = st.selectbox(
-            "🚿 Number of Bathrooms",
+            "Number of Bathrooms",
             [1, 2, 3, 4, 5],
             index=1
         )
 
-        submitted = st.form_submit_button(
-            "✨ Predict House Price",
-            use_container_width=True
-        )
-
-    if submitted:
-
-        input_data = pd.DataFrame(
-            [[area, bedrooms, bathrooms]],
-            columns=["Area", "Bedrooms", "Bathrooms"]
-        )
-
-        prediction = model.predict(input_data)[0]
-
-        st.session_state["prediction"] = float(prediction)
-
-        st.session_state["property"] = {
-            "Area": area,
-            "Bedrooms": bedrooms,
-            "Bathrooms": bathrooms
-        }
+    submit = st.form_submit_button(
+        "✨ Predict House Price",
+        use_container_width=True
+    )
 
 
-# ==========================================
-# PREDICTION RESULT
-# ==========================================
+# Prediction Result
+if submit:
 
-with right:
+    input_data = pd.DataFrame([{
+        "Area": area,
+        "Bedrooms": bedrooms,
+        "Bathrooms": bathrooms
+    }])
 
-    st.markdown("### 📈 Prediction Result")
+    predicted_price = model.predict(input_data)[0]
 
-    if "prediction" in st.session_state:
+    st.subheader("📈 Prediction Result")
 
-        price = st.session_state["prediction"]
-
-        st.markdown(f"""
-        <div class="result-card">
-
-            <p style="color:#526176 !important;">
-            ESTIMATED PROPERTY VALUE
-            </p>
-
-            <div class="result-price">
-            ₹ {price:,.0f}
-            </div>
-
-            <p style="color:#526176 !important;">
-            AI Generated Property Valuation
-            </p>
-
+    st.markdown(
+        f"""
+        <div class="result">
+            <h3>Estimated Property Value</h3>
+            <h1>₹ {predicted_price:,.0f}</h1>
+            <p>Area: {area} sq ft</p>
+            <p>Bedrooms: {bedrooms}</p>
+            <p>Bathrooms: {bathrooms}</p>
         </div>
-        """, unsafe_allow_html=True)
-
-        st.success("Prediction Generated Successfully!")
-
-        prop = st.session_state["property"]
-
-        st.markdown("### Property Summary")
-
-        st.write(f"📐 Area: {prop['Area']} sq ft")
-        st.write(f"🛏️ Bedrooms: {prop['Bedrooms']}")
-        st.write(f"🚿 Bathrooms: {prop['Bathrooms']}")
-
-    else:
-
-        st.markdown("""
-        <div class="card">
-
-            <h3>💡 Ready to Predict?</h3>
-
-            <p>
-            Enter your property details and click
-            the Predict House Price button.
-            </p>
-
-            <h1 style="font-size:55px;text-align:center;">
-            🏡
-            </h1>
-
-            <p style="text-align:center;">
-            Your AI prediction will appear here.
-            </p>
-
-        </div>
-        """, unsafe_allow_html=True)
+        """,
+        unsafe_allow_html=True
+    )
 
 
-# ==========================================
-# MARKET INSIGHTS
-# ==========================================
-
+# Property Market Insights
 st.divider()
 
-st.markdown("## 📊 Property Market Insights")
+st.header("📊 Property Market Insights")
 
-chart1, chart2 = st.columns(2)
+left, right = st.columns(2)
 
-with chart1:
+with left:
+    st.subheader("Area vs Price")
 
-    st.markdown("### Area vs Price")
+    chart_data = data.sort_values("Area")
 
     st.scatter_chart(
-        df,
+        chart_data,
         x="Area",
         y="Price"
     )
 
-with chart2:
+with right:
+    st.subheader("Average Price by Bedrooms")
 
-    st.markdown("### Average Price by Bedrooms")
-
-    bedroom_data = (
-        df.groupby("Bedrooms")["Price"]
+    bedroom_prices = (
+        data.groupby("Bedrooms")["Price"]
         .mean()
         .reset_index()
     )
 
     st.bar_chart(
-        bedroom_data,
+        bedroom_prices,
         x="Bedrooms",
         y="Price"
     )
 
 
-# ==========================================
-# AI TECHNOLOGY
-# ==========================================
-
+# Machine Learning Information
 st.divider()
 
-st.markdown("## 🤖 AI Technology")
+st.header("🤖 Machine Learning Model")
 
-tech1, tech2 = st.columns(2)
+st.write("Algorithm Used: Random Forest Regression")
 
-with tech1:
+col1, col2 = st.columns(2)
 
-    st.markdown("""
-    <div class="card">
+col1.metric(
+    "Mean Absolute Error",
+    f"₹ {mae:,.0f}"
+)
 
-    <h3>🧠 Machine Learning Model</h3>
+col2.metric(
+    "R2 Score",
+    f"{r2:.3f}"
+)
 
-    <p><b>Random Forest Regression</b></p>
 
-    <p>
-    Our model learns from historical property
-    data to estimate house prices.
-    </p>
+# Technology Stack
+with st.expander("⚙️ Technology Stack"):
 
-    <p>✔ Data-based prediction</p>
-    <p>✔ Multiple input features</p>
-    <p>✔ Machine Learning algorithm</p>
+    st.write("🐍 Python")
+    st.write("📊 Pandas")
+    st.write("🤖 Scikit-learn")
+    st.write("🌐 Streamlit")
+    st.write("📈 Random Forest")
 
+
+# Footer
+st.markdown("---")
+
+st.markdown(
+    """
+    <div style="text-align:center;">
+        <h3>🏡 EstateIQ</h3>
+        <p>AI Powered House Price Prediction System</p>
+        <p>© 2026 EstateIQ | All Rights Reserved</p>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+    unsafe_allow_html=True
+)
 
-
-with tech2:
-
-    st.markdown("""
-    <div class="card">
-
-    <h3>⚙️ Technology Stack</h3>
-
-    <p>🐍 Python</p>
-    <p>📊 Pandas</p>
-    <p>🤖 Scikit-learn</p>
-    <p>🌐 Streamlit</p>
-    <p>📈 Random Forest</p>
-
-    </div>
-    """, unsafe_allow_html=True)
-
-
-# ==========================================
-# FOOTER
-# ==========================================
-
-st.markdown("""
-<div class="footer">
-
-    <h3 style="color:white !important;">
-    🏡 EstateIQ
-    </h3>
-
-    <p>
-    AI Powered House Price Prediction System
-    </p>
-
-    <p>
-    © 2026 EstateIQ | All Rights Reserved
-    </p>
-
-</div>
-""", unsafe_allow_html=True)
+st.caption(
+    "Note: This application uses generated sample data "
+    "for demonstration purposes. It does not provide "
+    "actual market valuations."
+)
