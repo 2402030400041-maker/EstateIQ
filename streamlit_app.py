@@ -7,18 +7,18 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error, r2_score
 
 # ==========================================
-# ESTATEIQ - PREMIUM PROPERTY AI PLATFORM
+# ESTATEIQ - PROFESSIONAL AI PLATFORM
 # ==========================================
 
 st.set_page_config(
-    page_title="EstateIQ | Premium Property AI",
+    page_title="EstateIQ | Property Intelligence",
     page_icon="🏙️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 # ==========================================
-# PROFESSIONAL CSS DESIGN
+# PROFESSIONAL COLOR THEME
 # ==========================================
 
 st.markdown("""
@@ -31,146 +31,251 @@ html, body, [class*="css"] {
 }
 
 .stApp {
-    background: #f4f6fa;
+    background-color: #F4F7FC !important;
+    color: #17243A !important;
 }
 
+/* Main content */
+[data-testid="stAppViewContainer"] {
+    background-color: #F4F7FC !important;
+}
+
+[data-testid="stHeader"] {
+    background-color: #F4F7FC !important;
+}
+
+/* Sidebar */
 [data-testid="stSidebar"] {
-    background: #101a30;
+    background-color: #142B49 !important;
 }
 
 [data-testid="stSidebar"] * {
-    color: #ffffff !important;
+    color: #FFFFFF !important;
 }
 
-[data-testid="stSidebar"] .stRadio label {
-    font-size: 15px;
+[data-testid="stSidebar"] hr {
+    border-color: #425B79 !important;
 }
 
+/* Headings */
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4 {
+    color: #142B49 !important;
+    font-weight: 750 !important;
+}
+
+/* Normal text */
+.stApp p,
+.stApp label,
+.stApp li {
+    color: #33445C;
+}
+
+/* Hero */
 .hero {
-    background: linear-gradient(120deg, #101a30, #1e4777);
+    background: linear-gradient(120deg, #10213D, #285D91);
     padding: 42px;
-    border-radius: 20px;
-    color: white;
+    border-radius: 22px;
     margin-bottom: 30px;
-    border: 1px solid #294d79;
+    border: 1px solid #365F8C;
 }
 
 .hero h1 {
-    font-size: 43px;
+    color: #FFFFFF !important;
+    font-size: 46px;
     font-weight: 800;
-    color: white;
-    margin-bottom: 10px;
 }
 
 .hero p {
-    color: #d7e4f5;
-    font-size: 16px;
+    color: #E5EDF8 !important;
+    font-size: 17px;
+    line-height: 1.7;
 }
 
 .tag {
-    color: #e6bd70;
-    font-size: 12px;
-    font-weight: 700;
+    color: #FFD27A !important;
+    font-size: 13px;
+    font-weight: 800;
     letter-spacing: 2px;
 }
 
+/* Section headings */
 .section-title {
-    color: #14233d;
-    font-size: 27px;
+    color: #142B49 !important;
+    font-size: 28px;
     font-weight: 800;
     margin-top: 25px;
     margin-bottom: 18px;
 }
 
-.metric-card {
-    background: white;
-    border: 1px solid #e4e9f1;
-    border-radius: 16px;
-    padding: 22px;
-    min-height: 135px;
-    box-shadow: 0 5px 18px rgba(20,35,61,0.04);
+/* Metric cards */
+div[data-testid="stMetric"] {
+    background: #FFFFFF !important;
+    border: 1px solid #DCE5F0 !important;
+    border-radius: 16px !important;
+    padding: 22px !important;
+    box-shadow: 0 5px 18px rgba(20,35,61,0.05);
 }
 
-.metric-label {
-    color: #718096;
-    font-size: 14px;
-    font-weight: 600;
+div[data-testid="stMetricLabel"] p {
+    color: #586B84 !important;
 }
 
-.metric-value {
-    color: #14233d;
-    font-size: 27px;
-    font-weight: 800;
-    margin-top: 12px;
+div[data-testid="stMetricValue"],
+div[data-testid="stMetricValue"] * {
+    color: #142B49 !important;
+    font-weight: 800 !important;
 }
 
-.metric-icon {
-    font-size: 23px;
+div[data-testid="stMetricDelta"] {
+    color: #16845B !important;
 }
 
+/* Prediction result */
 .result-card {
-    background: linear-gradient(120deg, #101a30, #1e4777);
-    padding: 30px;
-    border-radius: 18px;
-    color: white;
-    margin-top: 20px;
+    background: linear-gradient(120deg, #10213D, #285D91);
+    padding: 32px;
+    border-radius: 20px;
+    margin-top: 22px;
+    color: #FFFFFF !important;
 }
 
 .result-card h1 {
-    font-size: 38px;
-    color: #f1c879;
+    color: #FFD27A !important;
+    font-size: 42px;
+    font-weight: 800;
 }
 
 .result-card p {
-    color: #dce7f5;
+    color: #FFFFFF !important;
+    font-size: 16px;
 }
 
+/* Information cards */
 .info-card {
-    background: white;
-    padding: 23px;
-    border: 1px solid #e4e9f1;
+    background: #FFFFFF !important;
+    padding: 24px;
+    border: 1px solid #DCE5F0;
     border-radius: 16px;
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 }
 
 .info-card h3 {
-    color: #14233d;
+    color: #174C80 !important;
 }
 
 .info-card p {
-    color: #64748b;
+    color: #53657D !important;
 }
 
-div.stButton > button,
-div.stFormSubmitButton > button {
-    background: #1d5c9c;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-weight: 700;
-    padding: 12px;
+/* Input fields */
+.stApp input {
+    background-color: #FFFFFF !important;
+    color: #17243A !important;
+    border: 1px solid #B9C9DC !important;
 }
 
-div.stButton > button:hover,
-div.stFormSubmitButton > button:hover {
-    background: #153e6b;
-    color: white;
-    border: none;
+[data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    color: #17243A !important;
+    border-color: #B9C9DC !important;
 }
 
-div[data-testid="stMetric"] {
-    background: white;
-    border: 1px solid #e4e9f1;
-    border-radius: 14px;
-    padding: 18px;
+[data-baseweb="select"] * {
+    color: #17243A !important;
 }
 
+[data-testid="stNumberInput"] button {
+    background-color: #EAF0F8 !important;
+    color: #142B49 !important;
+}
+
+/* Form container */
+[data-testid="stForm"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #DCE5F0 !important;
+    border-radius: 18px !important;
+    padding: 22px !important;
+}
+
+/* Buttons */
+.stButton button,
+.stFormSubmitButton button {
+    background-color: #1D5C9C !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+    min-height: 45px;
+}
+
+.stButton button:hover,
+.stFormSubmitButton button:hover {
+    background-color: #123F70 !important;
+    color: #FFFFFF !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab"] {
+    color: #263D59 !important;
+}
+
+.stTabs [aria-selected="true"] {
+    color: #1D5C9C !important;
+}
+
+/* Dataframe */
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF !important;
+    border-radius: 12px;
+}
+
+/* Expander */
+[data-testid="stExpander"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #DCE5F0 !important;
+    border-radius: 12px;
+}
+
+[data-testid="stExpander"] summary {
+    color: #142B49 !important;
+}
+
+/* Footer */
 .footer {
     text-align: center;
-    color: #7b8798;
-    padding: 25px;
-    border-top: 1px solid #dce3ec;
+    padding: 30px;
     margin-top: 35px;
+    border-top: 1px solid #DCE5F0;
+}
+
+.footer h3 {
+    color: #142B49 !important;
+}
+
+.footer p {
+    color: #586B84 !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero {
+        padding: 25px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .section-title {
+        font-size: 23px;
+    }
+
+    .result-card h1 {
+        font-size: 30px;
+    }
 }
 
 </style>
@@ -259,10 +364,10 @@ with st.sidebar:
 
     st.markdown("""
     <div style="padding:15px 5px 25px;">
-        <h1 style="font-size:30px;color:#e9c47c;">
+        <h1 style="color:#FFD27A !important;font-size:32px;">
             🏙️ EstateIQ
         </h1>
-        <p style="color:#a9bad2;">
+        <p style="color:#D3DFEE !important;font-size:12px;">
             PREMIUM PROPERTY INTELLIGENCE
         </p>
     </div>
@@ -286,28 +391,26 @@ with st.sidebar:
     st.markdown("---")
 
     st.markdown("""
-    <div style="background:#1c2b45;padding:16px;border-radius:12px;">
-        <p style="color:#e9c47c;font-weight:bold;">
+    <div style="
+        background:#203B5E;
+        padding:18px;
+        border-radius:14px;
+    ">
+        <p style="color:#FFD27A;font-weight:bold;">
             AI SYSTEM STATUS
         </p>
-        <p style="color:#ffffff;">
-            ● Model Trained
-        </p>
-        <p style="color:#ffffff;">
-            ● Prediction Ready
-        </p>
-        <p style="color:#ffffff;">
-            ● Dashboard Active
-        </p>
+        <p style="color:#FFFFFF;">🟢 Model Trained</p>
+        <p style="color:#FFFFFF;">🟢 Prediction Ready</p>
+        <p style="color:#FFFFFF;">🟢 Dashboard Active</p>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown(
-        "<p style='color:#8fa1bb;font-size:12px;margin-top:30px;'>"
-        "EstateIQ © 2026<br>All Rights Reserved"
-        "</p>",
-        unsafe_allow_html=True
-    )
+    st.markdown("""
+    <p style="color:#C4D1E2;font-size:12px;margin-top:30px;">
+        EstateIQ © 2026<br>
+        All Rights Reserved
+    </p>
+    """, unsafe_allow_html=True)
 
 
 # ==========================================
@@ -317,10 +420,13 @@ with st.sidebar:
 st.markdown("""
 <div class="hero">
     <div class="tag">INTELLIGENT REAL ESTATE PLATFORM</div>
+
     <h1>EstateIQ</h1>
+
     <p style="font-size:19px;">
         Smart Property Valuation Powered by Artificial Intelligence
     </p>
+
     <p>
         Discover smarter property decisions with
         Machine Learning and intelligent market insights.
@@ -330,7 +436,7 @@ st.markdown("""
 
 
 # ==========================================
-# DASHBOARD PAGE
+# DASHBOARD
 # ==========================================
 
 if page == "Dashboard":
@@ -366,6 +472,8 @@ if page == "Dashboard":
             f"{data['Area'].mean():,.0f} sq ft"
         )
 
+    st.divider()
+
     st.markdown(
         '<div class="section-title">📈 Market Performance</div>',
         unsafe_allow_html=True
@@ -375,10 +483,12 @@ if page == "Dashboard":
 
     with col1:
 
-        st.markdown("#### Property Area Distribution")
+        st.markdown("#### Property Area vs Price")
 
-        st.area_chart(
-            data.set_index("Area")[["Price"]].sort_index(),
+        st.scatter_chart(
+            data,
+            x="Area",
+            y="Price",
             height=300
         )
 
@@ -400,7 +510,7 @@ if page == "Dashboard":
         )
 
     st.markdown(
-        '<div class="section-title">🏠 Recent Property Records</div>',
+        '<div class="section-title">🏠 Property Records</div>',
         unsafe_allow_html=True
     )
 
@@ -418,7 +528,7 @@ if page == "Dashboard":
 
 
 # ==========================================
-# PRICE PREDICTION PAGE
+# PRICE PREDICTION
 # ==========================================
 
 elif page == "Price Prediction":
@@ -466,8 +576,8 @@ elif page == "Price Prediction":
                 )
 
                 st.info(
-                    "Enter accurate property details "
-                    "for an estimated valuation."
+                    "Enter your property details carefully "
+                    "to generate an estimated valuation."
                 )
 
             submitted = st.form_submit_button(
@@ -491,9 +601,13 @@ elif page == "Price Prediction":
                 <p style="font-size:14px;letter-spacing:2px;">
                     AI GENERATED PROPERTY VALUATION
                 </p>
+
                 <h1>₹ {estimated_price:,.0f}</h1>
+
                 <p>Estimated Property Market Value</p>
+
                 <hr>
+
                 <p>
                     Area: {area:,} sq ft
                     &nbsp; | &nbsp;
@@ -518,7 +632,7 @@ elif page == "Price Prediction":
 
 
 # ==========================================
-# MARKET INSIGHTS PAGE
+# MARKET INSIGHTS
 # ==========================================
 
 elif page == "Market Insights":
@@ -572,7 +686,7 @@ elif page == "Market Insights":
 
 
 # ==========================================
-# ABOUT PROJECT PAGE
+# ABOUT PROJECT
 # ==========================================
 
 elif page == "About Project":
@@ -608,10 +722,12 @@ elif page == "About Project":
             <h3>🐍 Python</h3>
             <p>Core programming language.</p>
         </div>
+
         <div class="info-card">
             <h3>📊 Pandas & NumPy</h3>
             <p>Data processing and numerical analysis.</p>
         </div>
+
         <div class="info-card">
             <h3>🤖 Scikit-learn</h3>
             <p>Machine Learning model development.</p>
@@ -625,10 +741,12 @@ elif page == "About Project":
             <h3>🌐 Streamlit</h3>
             <p>Interactive web application development.</p>
         </div>
+
         <div class="info-card">
             <h3>🌲 Random Forest</h3>
             <p>Property price prediction algorithm.</p>
         </div>
+
         <div class="info-card">
             <h3>📈 Data Visualization</h3>
             <p>Market insights and graphical analysis.</p>
@@ -644,7 +762,7 @@ elif page == "About Project":
 
     st.info(
         "This project uses generated sample data for demonstration. "
-        "Its predictions are not verified real-world market valuations."
+        "Predictions are not verified real-world market valuations."
     )
 
 
@@ -654,7 +772,7 @@ elif page == "About Project":
 
 st.markdown("""
 <div class="footer">
-    <h3 style="color:#14233d;">🏙️ EstateIQ</h3>
+    <h3>🏙️ EstateIQ</h3>
     <p>Intelligent Property Valuation Platform</p>
     <p>Powered by Artificial Intelligence & Machine Learning</p>
     <p>© 2026 EstateIQ | All Rights Reserved</p>
