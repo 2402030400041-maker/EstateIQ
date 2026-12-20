@@ -1,339 +1,205 @@
+
 import streamlit as st
 import pandas as pd
 import numpy as np
-import textwrap
-
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error, r2_score
 
-# ==========================================
-# ESTATEIQ - PREMIUM DARK AI PLATFORM
-# ==========================================
-
 st.set_page_config(
-    page_title="EstateIQ | AI Property Intelligence",
+    page_title="EstateIQ | Premium Real Estate AI",
     page_icon="🏙️",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="wide"
 )
 
-# ==========================================
-# PREMIUM DARK THEME
-# ==========================================
+# ================= CUSTOM DESIGN =================
 
 st.markdown("""
 <style>
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root {
-    color-scheme: dark;
-}
-
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif !important;
-}
-
-.stApp,
-[data-testid="stAppViewContainer"],
-[data-testid="stMain"],
-[data-testid="stMainBlockContainer"] {
-    background: #0B1220 !important;
-    color: #E8EEF8 !important;
+.stApp {
+    background: #101827;
+    color: #F8FAFC;
+    font-family: 'Inter', sans-serif;
 }
 
 [data-testid="stHeader"] {
-    background: #0B1220 !important;
+    background: #101827;
 }
-
-[data-testid="stBottom"] {
-    background: #0B1220 !important;
-}
-
-/* Main text */
-
-.stApp p,
-.stApp label,
-.stApp li,
-.stApp span {
-    color: #D5DFEF;
-}
-
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp h4 {
-    color: #F1F5FC !important;
-    font-weight: 750 !important;
-}
-
-/* Sidebar */
 
 [data-testid="stSidebar"] {
-    background: #111D32 !important;
-    border-right: 1px solid #263A58;
+    background: #17243A;
 }
 
 [data-testid="stSidebar"] * {
-    color: #E7EDF8 !important;
+    color: #FFFFFF !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h1 {
-    color: #F6C96B !important;
+.stApp h1, .stApp h2, .stApp h3,
+.stApp h4, .stApp p, .stApp label,
+.stApp li {
+    color: #F1F5F9;
 }
-
-/* Hero Section */
 
 .hero {
-    background: linear-gradient(135deg, #142744, #173F70, #20558B);
-    padding: 42px;
+    background: linear-gradient(120deg,#17243A,#244D75);
+    padding: 45px 35px;
     border-radius: 22px;
-    margin-bottom: 32px;
-    border: 1px solid #38638F;
-    box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+    border: 1px solid #41678F;
+    margin-bottom: 30px;
 }
 
 .hero h1 {
     color: #FFFFFF !important;
     font-size: 48px;
     font-weight: 800;
-    margin: 15px 0;
 }
 
 .hero p {
-    color: #D9E6F7 !important;
+    color: #D5E2F1 !important;
     font-size: 17px;
-    line-height: 1.7;
 }
 
-.tag {
-    color: #FFD27A !important;
-    font-size: 13px;
+.gold {
+    color: #F4C875;
     font-weight: 800;
     letter-spacing: 3px;
 }
 
-/* Section titles */
-
 .section-title {
-    color: #F1F5FC !important;
+    color: #F4C875;
     font-size: 28px;
     font-weight: 800;
-    margin-top: 25px;
-    margin-bottom: 18px;
+    margin: 25px 0 15px;
 }
 
-/* Metric Cards */
-
 div[data-testid="stMetric"] {
-    background: #17263D !important;
-    border: 1px solid #304663 !important;
-    border-radius: 18px !important;
-    padding: 23px !important;
-    box-shadow: 0 7px 22px rgba(0,0,0,0.18);
+    background: #1C2B42;
+    border: 1px solid #354B67;
+    border-radius: 16px;
+    padding: 22px;
 }
 
 div[data-testid="stMetricLabel"] p {
-    color: #AFC1D9 !important;
-    font-size: 14px !important;
+    color: #B9C9DB !important;
 }
 
 div[data-testid="stMetricValue"],
 div[data-testid="stMetricValue"] * {
-    color: #FFFFFF !important;
-    font-size: 27px !important;
-    font-weight: 800 !important;
-}
-
-div[data-testid="stMetricDelta"] {
-    color: #57D6A0 !important;
-}
-
-/* Result Card */
-
-.result-card {
-    background: linear-gradient(135deg, #142744, #1D4F80);
-    padding: 32px;
-    border-radius: 20px;
-    margin-top: 25px;
-    border: 1px solid #4778A8;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-}
-
-.result-card h1 {
-    color: #FFD27A !important;
-    font-size: 42px;
+    color: #F4C875 !important;
     font-weight: 800;
 }
 
-.result-card p {
-    color: #FFFFFF !important;
-    font-size: 16px;
+div[data-testid="stMetricDelta"] {
+    color: #62D6A5 !important;
 }
 
-/* Information Cards */
-
-.info-card {
-    background: #17263D;
-    padding: 24px;
-    border: 1px solid #304663;
-    border-radius: 17px;
-    margin-bottom: 16px;
+[data-testid="stForm"] {
+    background: #1C2B42;
+    border: 1px solid #405672;
+    border-radius: 18px;
+    padding: 25px;
 }
 
-.info-card h3 {
-    color: #75B9FF !important;
-}
-
-.info-card p {
-    color: #C2D0E2 !important;
-}
-
-/* Inputs */
-
-.stApp input,
-.stApp textarea {
-    background: #17263D !important;
-    color: #FFFFFF !important;
-    border: 1px solid #49617F !important;
-    border-radius: 9px !important;
+.stApp input {
+    background: #263A55 !important;
+    color: white !important;
+    border-color: #536D8B !important;
 }
 
 [data-baseweb="select"] > div {
-    background: #17263D !important;
-    color: #FFFFFF !important;
-    border-color: #49617F !important;
+    background: #263A55 !important;
+    color: white !important;
 }
 
 [data-baseweb="select"] * {
-    color: #FFFFFF !important;
+    color: white !important;
 }
-
-[data-testid="stNumberInput"] button {
-    background: #29476A !important;
-    color: #FFFFFF !important;
-}
-
-/* Forms */
-
-[data-testid="stForm"] {
-    background: #111D32 !important;
-    border: 1px solid #304663 !important;
-    border-radius: 18px !important;
-    padding: 24px !important;
-}
-
-/* Buttons */
 
 .stButton button,
 .stFormSubmitButton button {
-    background: linear-gradient(90deg, #1769B0, #2588D8) !important;
-    color: #FFFFFF !important;
-    border: 1px solid #3D91D7 !important;
-    border-radius: 11px !important;
-    font-weight: 700 !important;
-    min-height: 46px;
-    transition: 0.3s;
+    background: #D9A94F !important;
+    color: #142238 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 800 !important;
+    min-height: 45px;
 }
 
 .stButton button:hover,
 .stFormSubmitButton button:hover {
-    background: #12528D !important;
-    border-color: #70B9F5 !important;
+    background: #F4C875 !important;
+    color: #101827 !important;
+}
+
+.result-card {
+    background: linear-gradient(120deg,#17243A,#285782);
+    padding: 32px;
+    border-radius: 20px;
+    border: 1px solid #52779C;
+    margin-top: 20px;
+}
+
+.result-card h1 {
+    color: #F4C875 !important;
+    font-size: 42px;
+}
+
+.result-card p {
     color: #FFFFFF !important;
 }
 
-/* Radio Buttons */
-
-[data-testid="stRadio"] label {
-    color: #E7EDF8 !important;
+.info-card {
+    background: #1C2B42;
+    border: 1px solid #405672;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
 }
 
-/* Charts */
-
-[data-testid="stVegaLiteChart"],
-[data-testid="stArrowVegaLiteChart"] {
-    background: #17263D !important;
-    border: 1px solid #304663 !important;
-    border-radius: 15px !important;
-    padding: 12px;
+.info-card h3 {
+    color: #F4C875 !important;
 }
 
-/* Dataframe */
+.info-card p {
+    color: #D5E2F1 !important;
+}
 
 [data-testid="stDataFrame"] {
-    background: #17263D !important;
-    border: 1px solid #304663 !important;
-    border-radius: 14px !important;
-}
-
-/* Alerts */
-
-[data-testid="stAlert"] {
-    background: #17263D !important;
-    color: #FFFFFF !important;
+    background: #FFFFFF;
     border-radius: 12px;
 }
 
-/* Divider */
-
-hr {
-    border-color: #344A67 !important;
+[data-testid="stAlert"] {
+    border-radius: 12px;
 }
-
-/* Footer */
 
 .footer {
     text-align: center;
-    padding: 30px;
+    border-top: 1px solid #405672;
+    padding: 25px;
     margin-top: 40px;
-    background: #111D32;
-    border: 1px solid #304663;
-    border-radius: 16px;
-}
-
-.footer h3 {
-    color: #FFD27A !important;
 }
 
 .footer p {
-    color: #B7C7DB !important;
+    color: #AABBD0 !important;
 }
 
-/* Mobile Responsive */
-
-@media(max-width: 768px) {
-    .hero {
-        padding: 25px;
-    }
-
-    .hero h1 {
-        font-size: 35px;
-    }
-
-    .section-title {
-        font-size: 23px;
-    }
-
-    .result-card h1 {
-        font-size: 30px;
-    }
+@media(max-width:768px) {
+    .hero { padding: 25px; }
+    .hero h1 { font-size: 34px; }
+    .result-card h1 { font-size: 30px; }
 }
-
 </style>
 """, unsafe_allow_html=True)
 
 
-# ==========================================
-# DATASET GENERATION
-# ==========================================
+# ================= DATASET =================
 
 @st.cache_data
 def create_dataset():
-
     rng = np.random.default_rng(42)
-
     n = 800
 
     area = rng.integers(500, 5001, n)
@@ -350,125 +216,94 @@ def create_dataset():
         + noise
     )
 
-    price = np.maximum(price, 500000)
-
     return pd.DataFrame({
         "Area": area,
         "Bedrooms": bedrooms,
         "Bathrooms": bathrooms,
-        "Price": price.round(0)
+        "Price": np.maximum(price, 500000).round(0)
     })
 
 
 data = create_dataset()
 
-
-# ==========================================
-# MACHINE LEARNING MODEL
-# ==========================================
-
 X = data[["Area", "Bedrooms", "Bathrooms"]]
 y = data["Price"]
 
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y,
-    test_size=0.20,
-    random_state=42
+    X, y, test_size=0.20, random_state=42
 )
 
-
 @st.cache_resource
-def build_model(X_train, y_train):
-
+def train_model():
     model = RandomForestRegressor(
         n_estimators=150,
         max_depth=12,
         random_state=42
     )
-
     model.fit(X_train, y_train)
-
     return model
 
-
-model = build_model(X_train, y_train)
+model = train_model()
 
 predictions = model.predict(X_test)
-
 mae = mean_absolute_error(y_test, predictions)
 r2 = r2_score(y_test, predictions)
 
 
-# ==========================================
-# SIDEBAR
-# ==========================================
+# ================= SIDEBAR =================
 
 with st.sidebar:
-
     st.markdown("""
-<div style="padding:15px 5px 25px;">
-<h1 style="color:#FFD27A;font-size:32px;">🏙️ EstateIQ</h1>
-<p style="color:#AFC1D9;font-size:12px;letter-spacing:2px;">
-PREMIUM PROPERTY INTELLIGENCE
-</p>
-</div>
-""", unsafe_allow_html=True)
+    <h1 style="color:#F4C875 !important;">
+    🏙️ EstateIQ
+    </h1>
+    <p style="color:#B9C9DB !important;">
+    PREMIUM REAL ESTATE INTELLIGENCE
+    </p>
+    """, unsafe_allow_html=True)
 
     st.divider()
 
-    st.markdown("### MAIN MENU")
-
     page = st.radio(
-        "Navigation",
+        "MAIN NAVIGATION",
         [
             "Dashboard",
             "Price Prediction",
             "Market Insights",
             "About Project"
-        ],
-        label_visibility="collapsed"
+        ]
     )
 
     st.divider()
 
     st.markdown("""
-<div style="background:#203B5E;padding:18px;border-radius:14px;">
-<p style="color:#FFD27A;font-weight:bold;">AI SYSTEM STATUS</p>
-<p style="color:#FFFFFF;">🟢 Model Trained</p>
-<p style="color:#FFFFFF;">🟢 Prediction Ready</p>
-<p style="color:#FFFFFF;">🟢 Dashboard Active</p>
-</div>
-""", unsafe_allow_html=True)
-
-    st.markdown("""
-<p style="color:#AFC1D9;font-size:12px;margin-top:30px;">
-EstateIQ © 2026<br>All Rights Reserved
-</p>
-""", unsafe_allow_html=True)
+    <div class="info-card">
+    <h3>AI SYSTEM STATUS</h3>
+    <p>🟢 Model Trained</p>
+    <p>🟢 Prediction Ready</p>
+    <p>🟢 Dashboard Active</p>
+    </div>
+    """, unsafe_allow_html=True)
 
 
-# ==========================================
-# COMMON HEADER
-# ==========================================
+# ================= HERO SECTION =================
 
 st.markdown("""
 <div class="hero">
-<div class="tag">INTELLIGENT REAL ESTATE PLATFORM</div>
-<h1>EstateIQ</h1>
-<p style="font-size:19px;">
-Smart Property Valuation Powered by Artificial Intelligence
-</p>
-<p>
-Discover smarter property decisions with Machine Learning
-and intelligent market insights.
-</p>
+    <div class="gold">INTELLIGENT REAL ESTATE PLATFORM</div>
+    <h1>EstateIQ</h1>
+    <p style="font-size:21px;">
+    Smart Property Valuation Powered by Artificial Intelligence
+    </p>
+    <p>
+    Discover smarter property decisions with Machine Learning,
+    property analytics and intelligent market insights.
+    </p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# ==========================================
-# DASHBOARD
-# ==========================================
+# ================= DASHBOARD =================
 
 if page == "Dashboard":
 
@@ -484,31 +319,51 @@ if page == "Dashboard":
 
     c1, c2, c3 = st.columns(3)
 
-    with c1:
-        st.metric("Total Properties", f"{len(data):,}", "Dataset records")
+    c1.metric("Total Properties", f"{len(data):,}")
+    c2.metric("Average Property Price",
+              f"₹{data['Price'].mean():,.0f}")
+    c3.metric("Average Area",
+              f"{data['Area'].mean():,.0f} sq ft")
 
-    with c2:
-        st.metric(
-            "Average Property Price",
-            f"₹{data['Price'].mean():,.0f}"
+    st.markdown(
+        '<div class="section-title">🏡 Featured Properties</div>',
+        unsafe_allow_html=True
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    houses = [
+        (
+            "Modern Luxury Villa",
+            "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=900",
+            "Premium modern villa"
+        ),
+        (
+            "Contemporary Residence",
+            "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900",
+            "Elegant family residence"
+        ),
+        (
+            "Modern Architecture",
+            "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900",
+            "Contemporary architecture"
         )
+    ]
 
-    with c3:
-        st.metric(
-            "Average Property Area",
-            f"{data['Area'].mean():,.0f} sq ft"
-        )
-
-    st.divider()
+    for col, house in zip([col1, col2, col3], houses):
+        with col:
+            st.image(house[1], use_container_width=True)
+            st.markdown(f"**{house[0]}**")
+            st.caption(house[2])
 
     st.markdown(
         '<div class="section-title">📈 Market Performance</div>',
         unsafe_allow_html=True
     )
 
-    col1, col2 = st.columns(2)
+    left, right = st.columns(2)
 
-    with col1:
+    with left:
         st.markdown("#### Property Area vs Price")
         st.scatter_chart(
             data,
@@ -517,7 +372,7 @@ if page == "Dashboard":
             height=300
         )
 
-    with col2:
+    with right:
         st.markdown("#### Average Price by Bedrooms")
 
         bedroom_data = (
@@ -539,7 +394,6 @@ if page == "Dashboard":
     )
 
     display_data = data.head(10).copy()
-
     display_data["Price"] = display_data["Price"].apply(
         lambda x: f"₹{x:,.0f}"
     )
@@ -551,9 +405,7 @@ if page == "Dashboard":
     )
 
 
-# ==========================================
-# PRICE PREDICTION
-# ==========================================
+# ================= PRICE PREDICTION =================
 
 elif page == "Price Prediction":
 
@@ -563,23 +415,22 @@ elif page == "Price Prediction":
     )
 
     st.write(
-        "Enter your property specifications to receive "
-        "an AI-generated estimated valuation."
+        "Enter your property specifications to generate "
+        "an estimated property valuation."
     )
 
-    with st.form("property_form", border=True):
+    with st.form("property_form"):
 
-        st.markdown("### Property Information")
+        st.markdown("### PROPERTY INFORMATION")
 
         col1, col2 = st.columns(2)
 
         with col1:
-
             area = st.number_input(
                 "Property Area (sq ft)",
                 min_value=100,
                 max_value=20000,
-                value=1600,
+                value=1700,
                 step=50
             )
 
@@ -590,7 +441,6 @@ elif page == "Price Prediction":
             )
 
         with col2:
-
             bathrooms = st.selectbox(
                 "Number of Bathrooms",
                 [1, 2, 3, 4, 5],
@@ -598,8 +448,8 @@ elif page == "Price Prediction":
             )
 
             st.info(
-                "Enter accurate property details "
-                "to generate an estimated valuation."
+                "Provide accurate property details "
+                "for an estimated valuation."
             )
 
         submitted = st.form_submit_button(
@@ -617,30 +467,23 @@ elif page == "Price Prediction":
 
         estimated_price = model.predict(input_data)[0]
 
-        st.markdown(
-            textwrap.dedent(f"""
-            <div class="result-card">
-            <p style="font-size:14px;letter-spacing:2px;">
+        st.markdown(f"""
+        <div class="result-card">
+            <p style="letter-spacing:2px;">
             AI GENERATED PROPERTY VALUATION
             </p>
             <h1>₹ {estimated_price:,.0f}</h1>
             <p>Estimated Property Market Value</p>
             <hr>
-            <p>
-            Area: {area:,} sq ft
-            &nbsp; | &nbsp;
-            Bedrooms: {bedrooms}
-            &nbsp; | &nbsp;
-            Bathrooms: {bathrooms}
-            </p>
-            </div>
-            """),
-            unsafe_allow_html=True
-        )
+            <p>Area: {area:,} sq ft</p>
+            <p>Bedrooms: {bedrooms}</p>
+            <p>Bathrooms: {bathrooms}</p>
+        </div>
+        """, unsafe_allow_html=True)
 
         st.success("Property valuation generated successfully!")
 
-        st.markdown("### Valuation Summary")
+        st.markdown("### VALUATION SUMMARY")
 
         a, b, c = st.columns(3)
 
@@ -649,28 +492,24 @@ elif page == "Price Prediction":
         c.metric("Bathrooms", bathrooms)
 
 
-# ==========================================
-# MARKET INSIGHTS
-# ==========================================
+# ================= MARKET INSIGHTS =================
 
 elif page == "Market Insights":
 
     st.markdown(
-        '<div class="section-title">📊 Property Market Insights</div>',
+        '<div class="section-title">📊 Market Intelligence</div>',
         unsafe_allow_html=True
     )
 
     st.write(
-        "Analyze property prices, area distribution "
-        "and bedroom-wise market trends."
+        "Analyze residential property pricing and "
+        "market trends through data visualization."
     )
 
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.markdown("### Area vs Property Price")
-
         st.scatter_chart(
             data,
             x="Area",
@@ -679,7 +518,6 @@ elif page == "Market Insights":
         )
 
     with col2:
-
         st.markdown("### Bedroom-wise Price Analysis")
 
         bedroom_data = (
@@ -703,9 +541,7 @@ elif page == "Market Insights":
     )
 
 
-# ==========================================
-# ABOUT PROJECT
-# ==========================================
+# ================= ABOUT PROJECT =================
 
 elif page == "About Project":
 
@@ -715,59 +551,57 @@ elif page == "About Project":
     )
 
     st.write("""
-EstateIQ is an AI-powered property valuation system
-designed to estimate residential property prices
-using Machine Learning techniques.
-""")
+    EstateIQ is an AI-powered real estate platform designed
+    to estimate residential property prices using
+    Machine Learning algorithms.
+    """)
 
-    st.markdown("### 🎯 Project Objectives")
+    st.markdown("### 🎯 PROJECT OBJECTIVES")
 
     st.markdown("""
-- Estimate residential property prices.
-- Apply Machine Learning for price prediction.
-- Analyze property market trends.
-- Present property information through an interactive dashboard.
-""")
+    - Estimate residential property prices.
+    - Apply Machine Learning algorithms.
+    - Analyze property market trends.
+    - Provide interactive data visualization.
+    """)
 
-    st.markdown("### ⚙️ Technology Stack")
+    st.markdown("### ⚙️ TECHNOLOGY STACK")
 
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.markdown("""
-<div class="info-card">
-<h3>🐍 Python</h3>
-<p>Core programming language.</p>
-</div>
-<div class="info-card">
-<h3>📊 Pandas & NumPy</h3>
-<p>Data processing and numerical analysis.</p>
-</div>
-<div class="info-card">
-<h3>🤖 Scikit-learn</h3>
-<p>Machine Learning model development.</p>
-</div>
-""", unsafe_allow_html=True)
+        <div class="info-card">
+        <h3>🐍 Python</h3>
+        <p>Core programming language.</p>
+        </div>
+        <div class="info-card">
+        <h3>📊 Pandas & NumPy</h3>
+        <p>Data processing and analysis.</p>
+        </div>
+        <div class="info-card">
+        <h3>🤖 Scikit-learn</h3>
+        <p>Machine Learning development.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
     with col2:
-
         st.markdown("""
-<div class="info-card">
-<h3>🌐 Streamlit</h3>
-<p>Interactive web application development.</p>
-</div>
-<div class="info-card">
-<h3>🌲 Random Forest</h3>
-<p>Property price prediction algorithm.</p>
-</div>
-<div class="info-card">
-<h3>📈 Data Visualization</h3>
-<p>Market insights and graphical analysis.</p>
-</div>
-""", unsafe_allow_html=True)
+        <div class="info-card">
+        <h3>🌐 Streamlit</h3>
+        <p>Interactive web application.</p>
+        </div>
+        <div class="info-card">
+        <h3>🌲 Random Forest</h3>
+        <p>Property price prediction.</p>
+        </div>
+        <div class="info-card">
+        <h3>📈 Data Visualization</h3>
+        <p>Market insights and analytics.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
-    st.markdown("### 📉 Model Performance")
+    st.markdown("### 📉 MODEL PERFORMANCE")
 
     m1, m2 = st.columns(2)
 
@@ -775,20 +609,18 @@ using Machine Learning techniques.
     m2.metric("R² Score", f"{r2:.3f}")
 
     st.info(
-        "This project uses generated sample data for demonstration. "
+        "This demonstration uses generated sample data. "
         "Predictions are not verified real-world market valuations."
     )
 
 
-# ==========================================
-# FOOTER
-# ==========================================
+# ================= FOOTER =================
 
 st.markdown("""
 <div class="footer">
-<h3>🏙️ EstateIQ</h3>
-<p>Intelligent Property Valuation Platform</p>
-<p>Powered by Artificial Intelligence & Machine Learning</p>
-<p>© 2026 EstateIQ | All Rights Reserved</p>
+    <h3 style="color:#F4C875;">🏙️ EstateIQ</h3>
+    <p>Intelligent Property Valuation Platform</p>
+    <p>Powered by Artificial Intelligence & Machine Learning</p>
+    <p>© 2026 EstateIQ | All Rights Reserved</p>
 </div>
 """, unsafe_allow_html=True)
