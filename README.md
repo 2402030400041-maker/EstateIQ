@@ -107,7 +107,7 @@ The model performance is evaluated using:
 
 The project is deployed using Streamlit Community Cloud.
 
-🌐 **Live Website:** https://haxudb38np.streamlit.app/
+🌐 **Live Website:** https://estateiq-a6ajgl64bfmsrunm3f2ggw.streamlit.app/
 
 ---
 
